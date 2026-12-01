@@ -1,20 +1,12 @@
 
 import express from "express";
-
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
 import errorMiddleware from "./middleware/error.middleware.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
-// ============================================
-// Global Middleware
-// ============================================
-
 app.use(express.json());
-
-// ============================================
-// Health Check
-// ============================================
 
 app.get("/", (_req, res) => {
     res.status(200).json({
@@ -23,16 +15,11 @@ app.get("/", (_req, res) => {
     });
 });
 
-// ============================================
-// 404 Middleware
-// ============================================
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
 
+// Not Found and Error Middleware
 app.use(notFoundMiddleware);
-
-// ============================================
-// Global Error Handler
-// ============================================
-
 app.use(errorMiddleware);
 
 export default app;
