@@ -4,6 +4,7 @@ import type { createBookingSchema } from "./booking.validation.js";
 
 import {
     createBookingRepository,
+    getMyBookingsRepository,
 } from "./booking.repository.js";
 
 import type {
@@ -25,4 +26,15 @@ const createBooking = async (
     return booking;
 };
 
-export { createBooking };
+
+// Service function to get bookings for a specific attendee
+const getMyBookings = async (attendeeId: number) => {
+    const bookings = await getMyBookingsRepository(attendeeId);
+
+    return bookings;
+};
+
+export {
+    createBooking,
+    getMyBookings,
+};

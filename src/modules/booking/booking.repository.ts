@@ -124,3 +124,54 @@ const createBookingRepository = async (
 };
 
 export { createBookingRepository };
+
+
+// Interface for a booking with associated event information
+export interface BookingWithEventRow {
+    id: number;
+    event_id: number;
+    attendee_id: number;
+    tickets_booked: number;
+    total_price: string;
+    status: "confirmed" | "cancelled";
+    created_at: Date;
+    updated_at: Date;
+    event: {
+        id: number;
+        title: string;
+        ddate: string;
+        location: string;
+    };
+}
+
+// Repository function to get bookings for a specific attendee
+const getMyBookingsRepository = async (
+    attendeeId: number
+): Promise<BookingWithEventRow[]> => {
+    const result = await pool.query<BookingWithEventRow>(
+        `SELECT
+            b.id,
+            b.event_id,
+            b.attendee_id,
+            b.tickets_booked,
+            b.total_price,
+            b.status,
+            b.created_at,
+            b.updated_at,
+            json_build_object(
+                'id', e.id,
+                'title', e.title,
+                'date', e.date,
+                'location', e.location
+            ) AS event
+         FROM bookings b
+         INNER JOIN events e ON b.event_id = e.id
+         WHERE b.attendee_id = $1
+         ORDER BY b.created_at DESC`,
+        [attendeeId]
+    );
+
+    return result.rows;
+};
+
+export { getMyBookingsRepository };

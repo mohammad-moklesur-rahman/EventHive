@@ -11,9 +11,22 @@ import {
 
 import {
     createBookingController,
+    getMyBookingsController,
 } from "./booking.controller.js";
 
 const router = Router();
+
+// ============================================
+// Get My Bookings
+// GET /api/v1/bookings
+// ============================================
+
+router.get(
+    "/",
+    authMiddleware,
+    authorizeRoles("attendee", "organizer"),
+    getMyBookingsController
+);
 
 // ============================================
 // Create Booking

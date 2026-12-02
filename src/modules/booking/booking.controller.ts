@@ -1,7 +1,7 @@
 
 import type { RequestHandler } from "express";
 
-import { createBooking } from "./booking.service.js";
+import { createBooking, getMyBookings, } from "./booking.service.js";
 
 // ============================================
 // Create Booking Controller
@@ -28,6 +28,29 @@ const createBookingController: RequestHandler = async (
     }
 };
 
+// ============================================
+// Get My Bookings Controller
+// ============================================
+const getMyBookingsController: RequestHandler = async (
+    req,
+    res,
+    next
+) => {
+    try {
+        const bookings = await getMyBookings(req.user!.id);
+
+        res.status(200).json({
+            success: true,
+            message: "Bookings retrieved successfully",
+            data: bookings,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
 export {
     createBookingController,
+    getMyBookingsController,
 };
