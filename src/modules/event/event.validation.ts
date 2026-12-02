@@ -83,3 +83,8 @@ export const eventIdSchema = z.object({
         .string()
         .regex(/^[1-9]\d*$/, "Invalid event ID")
 });
+
+// Event Search Validation
+export const eventSearchSchema = z.object({
+    search: z.string().trim().optional(),
+});
