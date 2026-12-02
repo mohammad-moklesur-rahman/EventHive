@@ -232,3 +232,69 @@ export const updateEventRepository = async (
         client.release();
     }
 };
+
+// Delete Event Repository
+export const deleteEventRepository = async (
+    id: number,
+    organizerId: number
+): Promise<boolean> => {
+    const client: PoolClient = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // Step 1: Find and lock the event
+        const eventResult = await client.query(
+            `SELECT id, organizer_id
+             FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [id]
+        );
+
+        // Step 2: Check event existence
+        if (eventResult.rows.length === 0) {
+            await client.query("ROLLBACK");
+            return false;
+        }
+
+        // Step 3: Check event ownership
+        if (eventResult.rows[0].organizer_id !== organizerId) {
+            throw new AppError("Forbidden", 403);
+        }
+
+        // Step 4: Check confirmed bookings
+        const bookingResult = await client.query(
+            `SELECT EXISTS (
+                SELECT 1
+                FROM bookings
+                WHERE event_id = $1
+                AND status = 'confirmed'
+            ) AS has_confirmed_bookings`,
+            [id]
+        );
+
+        if (bookingResult.rows[0].has_confirmed_bookings) {
+            throw new AppError(
+                "Cannot delete event with confirmed bookings",
+                400
+            );
+        }
+
+        // Step 5: Delete event
+        await client.query(
+            "DELETE FROM events WHERE id = $1",
+            [id]
+        );
+
+        await client.query("COMMIT");
+
+        return true;
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+

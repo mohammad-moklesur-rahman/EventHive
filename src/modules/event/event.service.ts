@@ -1,4 +1,4 @@
-
+import pool from "../../config/db.js";
 import type { z } from "zod";
 import AppError from "../../utils/AppError.js";
 
@@ -7,6 +7,7 @@ import {
     getAllEventsRepository,
     getEventByIdRepository,
     updateEventRepository,
+    deleteEventRepository,
 } from "./event.repository.js";
 
 import type { createEventSchema, updateEventSchema } from "./event.validation.js";
@@ -82,4 +83,17 @@ export const updateEvent = async (
     }
 
     return updatedEvent;
+};
+
+
+// Delete Event Service
+export const deleteEvent = async (
+    id: number,
+    organizerId: number
+): Promise<void> => {
+    const deleted = await deleteEventRepository(id, organizerId);
+
+    if (!deleted) {
+        throw new AppError("Event not found", 404);
+    }
 };

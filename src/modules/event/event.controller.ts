@@ -6,6 +6,7 @@ import {
     getAllEvents,
     getEventById,
     updateEvent,
+    deleteEvent,
 } from "./event.service.js";
 
 // Create Event Controller
@@ -75,5 +76,25 @@ export const updateEventController: RequestHandler = async (
         success: true,
         message: "Event updated successfully",
         data: event,
+    });
+};
+
+
+// Delete Event Controller
+export const deleteEventController: RequestHandler = async (
+    req,
+    res
+) => {
+    const id = Number(req.params.id);
+
+    await deleteEvent(
+        id,
+        req.user!.id
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Event deleted successfully",
+        data: null,
     });
 };

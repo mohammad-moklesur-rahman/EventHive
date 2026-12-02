@@ -17,6 +17,7 @@ import {
     getAllEventsController,
     getEventByIdController,
     updateEventController,
+    deleteEventController,
 } from "./event.controller.js";
 
 const router = Router();
@@ -53,6 +54,16 @@ router.patch(
     validate(updateEventSchema),
     updateEventController
 );
+
+// Delete Event - Organizer Only
+router.delete(
+    "/:id",
+    authMiddleware,
+    authorizeRoles("organizer"),
+    validate(eventIdSchema, "params"),
+    deleteEventController
+);
+
 
 
 export default router;
