@@ -7,6 +7,7 @@ import validate from "../../middleware/validate.middleware.js";
 
 import {
     createEventSchema,
+    updateEventSchema,
     eventIdSchema,
     eventSearchSchema,
 } from "./event.validation.js";
@@ -15,6 +16,7 @@ import {
     createEventController,
     getAllEventsController,
     getEventByIdController,
+    updateEventController,
 } from "./event.controller.js";
 
 const router = Router();
@@ -41,5 +43,16 @@ router.get(
     validate(eventIdSchema, "params"),
     getEventByIdController
 );
+
+// Update Event - Organizer Only
+router.patch(
+    "/:id",
+    authMiddleware,
+    authorizeRoles("organizer"),
+    validate(eventIdSchema, "params"),
+    validate(updateEventSchema),
+    updateEventController
+);
+
 
 export default router;

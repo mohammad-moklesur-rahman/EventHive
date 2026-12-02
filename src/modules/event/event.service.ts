@@ -6,9 +6,11 @@ import {
     createEventRepository,
     getAllEventsRepository,
     getEventByIdRepository,
+    updateEventRepository,
 } from "./event.repository.js";
 
-import type { createEventSchema } from "./event.validation.js";
+import type { createEventSchema, updateEventSchema } from "./event.validation.js";
+
 
 // Create Event Input Type
 type CreateEventInput = z.infer<typeof createEventSchema>;
@@ -46,4 +48,38 @@ export const getEventById = async (
     }
 
     return event;
+};
+
+
+// Update Event Service
+type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const updateEvent = async (
+    id: number,
+    organizerId: number,
+    updateData: UpdateEventInput
+) => {
+    // First, check whether the event exists
+    const existingEvent = await getEventByIdRepository(id);
+
+    if (!existingEvent) {
+        throw new AppError("Event not found", 404);
+    }
+
+    // Then, check event ownership
+    if (existingEvent.organizer_id !== organizerId) {
+        throw new AppError("Forbidden", 403);
+    }
+
+    // Update event
+    const updatedEvent = await updateEventRepository(
+        id,
+        updateData
+    );
+
+    if (!updatedEvent) {
+        throw new AppError("Event not found", 404);
+    }
+
+    return updatedEvent;
 };

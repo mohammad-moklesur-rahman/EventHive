@@ -1,6 +1,10 @@
 
 import pool from "../../config/db.js";
 
+import type { PoolClient } from "pg";
+import AppError from "../../utils/AppError.js";
+
+
 // Event Database Type
 export interface EventRow {
     id: number;
@@ -119,4 +123,112 @@ export const getEventByIdRepository = async (
     );
 
     return result.rows[0] || null;
+};
+
+// Update Event Repository with Seat Validation
+export const updateEventRepository = async (
+    id: number,
+    updateData: {
+        title?: string;
+        description?: string;
+        category?: string;
+        date?: string;
+        location?: string;
+        total_seats?: number;
+        price?: number;
+    }
+): Promise<EventRow | null> => {
+    const client: PoolClient = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // Lock the event row during update
+        const eventResult = await client.query(
+            `SELECT id, total_seats
+             FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [id]
+        );
+
+        if (eventResult.rows.length === 0) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+        // Calculate confirmed tickets sold
+        let availableSeats: number | undefined;
+
+        if (updateData.total_seats !== undefined) {
+            const bookingResult = await client.query(
+                `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+                 FROM bookings
+                 WHERE event_id = $1
+                 AND status = 'confirmed'`,
+                [id]
+            );
+
+            const sold = Number(bookingResult.rows[0].sold);
+
+            if (updateData.total_seats < sold) {
+                throw new AppError(
+                    "Total seats cannot be less than confirmed bookings",
+                    400
+                );
+            }
+
+            availableSeats = updateData.total_seats - sold;
+        }
+
+        // Whitelisted update columns
+        const allowedColumns: Record<string, string> = {
+            title: "title",
+            description: "description",
+            category: "category",
+            date: "date",
+            location: "location",
+            total_seats: "total_seats",
+            price: "price",
+        };
+
+        const values: unknown[] = [];
+        const setClauses: string[] = [];
+
+        for (const [key, value] of Object.entries(updateData)) {
+            const column = allowedColumns[key];
+
+            if (column && value !== undefined) {
+                values.push(value);
+                setClauses.push(`${column} = $${values.length}`);
+            }
+        }
+
+        // Update available seats only when total_seats is provided
+        if (availableSeats !== undefined) {
+            values.push(availableSeats);
+            setClauses.push(
+                `available_seats = $${values.length}`
+            );
+        }
+
+        values.push(id);
+
+        const result = await client.query<EventRow>(
+            `UPDATE events
+             SET ${setClauses.join(", ")}
+             WHERE id = $${values.length}
+             RETURNING *`,
+            values
+        );
+
+        await client.query("COMMIT");
+
+        return result.rows[0] ?? null;
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
 };

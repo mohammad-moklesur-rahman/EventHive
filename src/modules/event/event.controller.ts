@@ -5,6 +5,7 @@ import {
     createEvent,
     getAllEvents,
     getEventById,
+    updateEvent,
 } from "./event.service.js";
 
 // Create Event Controller
@@ -52,6 +53,27 @@ export const getEventByIdController: RequestHandler = async (
     res.status(200).json({
         success: true,
         message: "Event retrieved successfully",
+        data: event,
+    });
+};
+
+
+// Update Event Controller
+export const updateEventController: RequestHandler = async (
+    req,
+    res
+) => {
+    const id = Number(req.params.id);
+
+    const event = await updateEvent(
+        id,
+        req.user!.id,
+        req.body
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Event updated successfully",
         data: event,
     });
 };
