@@ -6,6 +6,7 @@ import errorMiddleware from "./middleware/error.middleware.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 import eventRoutes from "./modules/event/event.routes.js";
+import bookingRoutes from "./modules/booking/booking.routes.js";
 
 import authMiddleware from "./middleware/auth.middleware.js";
 
@@ -38,6 +39,8 @@ app.get(
 
 // Event Routes
 app.use("/api/v1/events", eventRoutes);
+// Booking Routes
+app.use("/api/v1/bookings", bookingRoutes);
 
 // Not Found Middleware
 app.use(notFoundMiddleware);
