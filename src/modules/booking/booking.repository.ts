@@ -13,7 +13,7 @@ interface EventBookingRow {
     organizer_id: number;
 }
 
-interface BookingRow {
+export interface BookingRow {
     id: number;
     event_id: number;
     attendee_id: number;
