@@ -4,9 +4,9 @@ A RESTful Event & Ticket Booking Platform built with Node.js, Express.js, TypeSc
 
 ## Live Deployment
 
-- **Live API URL:** `YOUR_DEPLOYED_API_URL`
-- **GitHub Repository:** `YOUR_GITHUB_REPOSITORY_URL`
-- **Interview Video:** `YOUR_INTERVIEW_VIDEO_URL`
+- **Live API URL:** `https://event-hive-alpha-lovat.vercel.app/`
+- **GitHub Repository:** `https://github.com/mohammad-moklesur-rahman/EventHive`
+- **Interview Video:** `https://drive.google.com/drive/folders/1xeJRcCddl2KtuzWjPdeKleAjgwOr2UeF?usp=sharing`
 
 ## Project Overview
 

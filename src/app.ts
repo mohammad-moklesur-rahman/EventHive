@@ -1,4 +1,6 @@
 
+/// <reference path="./types/express.d.ts" />
+
 import express from "express";
 
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
@@ -39,6 +41,7 @@ app.get(
 
 // Event Routes
 app.use("/api/v1/events", eventRoutes);
+
 // Booking Routes
 app.use("/api/v1/bookings", bookingRoutes);
 
