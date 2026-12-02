@@ -1,40 +1,49 @@
+
 import type { z } from "zod";
 
 import type { createBookingSchema } from "./booking.validation.js";
 
 import {
-    createBookingRepository,
     getMyBookingsRepository,
+    type BookingWithEventRow,
+    createBookingRepository,
+    type BookingRow,
+    cancelBookingRepository
 } from "./booking.repository.js";
 
-import type {
-    BookingRow,
-} from "./booking.repository.js";
-
+// Infer booking input type from Zod schema
 type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
+// Create Booking Service
 const createBooking = async (
     bookingData: CreateBookingInput,
     attendeeId: number
 ): Promise<BookingRow> => {
-    const booking = await createBookingRepository({
+    return await createBookingRepository({
         event_id: bookingData.event_id,
         attendee_id: attendeeId,
-        tickets_booked: bookingData.tickets_booked,
+        tickets_booked: bookingData.tickets_booked
     });
+};
 
-    return booking;
+// Get My Bookings Service
+const getMyBookings = async (
+    attendeeId: number
+): Promise<BookingWithEventRow[]> => {
+    return await getMyBookingsRepository(attendeeId);
 };
 
 
-// Service function to get bookings for a specific attendee
-const getMyBookings = async (attendeeId: number) => {
-    const bookings = await getMyBookingsRepository(attendeeId);
-
-    return bookings;
+// Cancel Booking Service
+const cancelBooking = async (
+    bookingId: number,
+    attendeeId: number
+): Promise<BookingRow> => {
+    return await cancelBookingRepository(
+        bookingId,
+        attendeeId
+    );
 };
 
-export {
-    createBooking,
-    getMyBookings,
-};
+
+export { createBooking, getMyBookings, cancelBooking };

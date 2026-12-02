@@ -5,34 +5,19 @@ import authMiddleware from "../../middleware/auth.middleware.js";
 import authorizeRoles from "../../middleware/role.middleware.js";
 import validate from "../../middleware/validate.middleware.js";
 
-import {
-    createBookingSchema,
-} from "./booking.validation.js";
-
-import {
-    createBookingController,
-    getMyBookingsController,
-} from "./booking.controller.js";
+import { createBookingSchema, bookingIdSchema } from "./booking.validation.js";
+import { createBookingController, getMyBookingsController, cancelBookingController } from "./booking.controller.js";
 
 const router = Router();
 
-// ============================================
-// Get My Bookings
-// GET /api/v1/bookings
-// ============================================
-
+//Get My Bookings
 router.get(
     "/",
     authMiddleware,
-    authorizeRoles("attendee", "organizer"),
     getMyBookingsController
 );
 
-// ============================================
-// Create Booking
-// POST /api/v1/bookings
-// ============================================
-
+//  Book Event Tickets
 router.post(
     "/",
     authMiddleware,
@@ -40,5 +25,15 @@ router.post(
     validate(createBookingSchema),
     createBookingController
 );
+
+
+// Cancel Booking
+router.patch(
+    "/:id/cancel",
+    authMiddleware,
+    validate(bookingIdSchema, "params"),
+    cancelBookingController
+);
+
 
 export default router;
